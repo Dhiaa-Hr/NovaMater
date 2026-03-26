@@ -1,0 +1,17 @@
+{
+  "features": [
+    "Age",
+    "No_of_Pregnancy",
+    "Gestation_in_previous_Pregnancy",
+    "BMI",
+    "HDL",
+    "Family_History",
+    "Unexplained_Prenatal_Loss",
+    "Large_Child_or_Birth_Defect",
+    "PCOS",
+    "Sys_BP",
+    "Dia_BP",
+    "Hemoglobin",
+    "Sedentary_Lifestyle"
+  ]
+}

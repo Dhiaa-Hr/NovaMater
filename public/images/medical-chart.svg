@@ -1,0 +1,40 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="chartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="barGrad1" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="100%" style="stop-color:#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="barGrad2" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#14b8a6"/>
+      <stop offset="100%" style="stop-color:#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="barGrad3" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="100%" style="stop-color:#f472b6"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Clipboard background -->
+  <rect x="20" y="15" width="80" height="95" rx="8" fill="white" stroke="#e2e8f0" stroke-width="2"/>
+  
+  <!-- Clip -->
+  <rect x="40" y="8" width="40" height="14" rx="4" fill="url(#chartGrad)"/>
+  <rect x="50" y="5" width="20" height="8" rx="3" fill="#7c3aed"/>
+  
+  <!-- Chart bars -->
+  <rect x="32" y="65" width="14" height="35" rx="3" fill="url(#barGrad1)"/>
+  <rect x="53" y="45" width="14" height="55" rx="3" fill="url(#barGrad2)"/>
+  <rect x="74" y="55" width="14" height="45" rx="3" fill="url(#barGrad3)"/>
+  
+  <!-- Lines - decorative data lines -->
+  <line x1="30" y1="35" x2="60" y2="35" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  <line x1="30" y1="42" x2="45" y2="42" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Check mark -->
+  <circle cx="85" cy="35" r="8" fill="#10b981"/>
+  <path d="M81 35 L84 38 L89 32" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

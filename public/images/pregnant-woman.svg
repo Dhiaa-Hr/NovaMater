@@ -1,0 +1,65 @@
+<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gradient definitions -->
+  <defs>
+    <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fbd5c9"/>
+      <stop offset="100%" style="stop-color:#f5c4b3"/>
+    </linearGradient>
+    <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4a3728"/>
+      <stop offset="100%" style="stop-color:#2d1f15"/>
+    </linearGradient>
+    <linearGradient id="dressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f472b6"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="95" fill="#f3e8ff" opacity="0.5"/>
+  
+  <!-- Hair back -->
+  <ellipse cx="100" cy="55" rx="35" ry="30" fill="url(#hairGrad)"/>
+  <path d="M65 55 Q60 85 68 110" stroke="url(#hairGrad)" stroke-width="15" fill="none" stroke-linecap="round"/>
+  <path d="M135 55 Q140 85 132 110" stroke="url(#hairGrad)" stroke-width="15" fill="none" stroke-linecap="round"/>
+  
+  <!-- Face -->
+  <ellipse cx="100" cy="60" rx="28" ry="30" fill="url(#skinGrad)"/>
+  
+  <!-- Eyes -->
+  <ellipse cx="90" cy="58" rx="4" ry="5" fill="#2d1f15"/>
+  <ellipse cx="110" cy="58" rx="4" ry="5" fill="#2d1f15"/>
+  <circle cx="91" cy="57" r="1.5" fill="white"/>
+  <circle cx="111" cy="57" r="1.5" fill="white"/>
+  
+  <!-- Smile -->
+  <path d="M92 72 Q100 78 108 72" stroke="#c9a090" stroke-width="2" fill="none" stroke-linecap="round"/>
+  
+  <!-- Blush -->
+  <circle cx="82" cy="68" r="5" fill="#fca5a5" opacity="0.3"/>
+  <circle cx="118" cy="68" r="5" fill="#fca5a5" opacity="0.3"/>
+  
+  <!-- Neck -->
+  <rect x="92" y="85" width="16" height="15" rx="5" fill="url(#skinGrad)"/>
+  
+  <!-- Dress body -->
+  <path d="M70 100 Q70 155 85 180 L115 180 Q130 155 130 100 Q115 95 100 95 Q85 95 70 100" fill="url(#dressGrad)"/>
+  
+  <!-- Belly bump -->
+  <ellipse cx="100" cy="145" rx="28" ry="25" fill="#c4b5fd" opacity="0.3"/>
+  
+  <!-- Arms -->
+  <path d="M70 105 Q55 120 60 135" stroke="url(#skinGrad)" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M130 105 Q145 120 140 135" stroke="url(#skinGrad)" stroke-width="12" fill="none" stroke-linecap="round"/>
+  
+  <!-- Hands on belly -->
+  <ellipse cx="85" cy="140" rx="8" ry="7" fill="url(#skinGrad)"/>
+  <ellipse cx="115" cy="140" rx="8" ry="7" fill="url(#skinGrad)"/>
+  
+  <!-- Small heart -->
+  <path d="M100 130 L96 126 Q90 120 96 114 Q100 112 100 116 Q100 112 104 114 Q110 120 104 126 Z" fill="url(#heartGrad)"/>
+</svg>

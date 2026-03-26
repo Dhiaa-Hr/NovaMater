@@ -1,0 +1,86 @@
+% ============================================================================
+% CHAPTER 1 — General Introduction
+% ============================================================================
+\chapter{General Introduction}
+
+\section{Context and Background}
+
+Diabetes mellitus has emerged as one of the most pressing global health crises of the 21\textsuperscript{st} century. According to the World Health Organization (WHO), the worldwide prevalence of diabetes among adults has risen dramatically from 108 million in 1980 to 422 million in 2014, and continues to accelerate at an alarming rate \citep{who2016}. The International Diabetes Federation (IDF) reported that approximately 537 million adults were living with diabetes globally in 2021---a figure projected to reach 783 million by 2045 \citep{idf2021}. This silent pandemic disproportionately affects low- and middle-income countries, where access to adequate healthcare remains limited.
+
+Among the various forms of diabetes, Gestational Diabetes Mellitus (GDM) occupies a uniquely critical position. Defined as glucose intolerance first recognized during pregnancy, GDM affects between 1\% and 14\% of all pregnancies worldwide, depending on the population studied and the diagnostic criteria employed \citep{mcintyre2019}. The global prevalence of GDM has been increasing steadily, mirroring the rise in obesity and metabolic syndrome among women of reproductive age \citep{zhu2016}. Uncontrolled maternal hyperglycemia during pregnancy gives rise to potentially severe complications for both the mother---including elevated risk of preeclampsia, cesarean delivery, and subsequent development of Type 2 Diabetes (T2D)---and the fetus, including fetal macrosomia, neonatal hypoglycemia, respiratory distress syndrome, and an increased long-term predisposition to obesity and T2D \citep{chiefari2017, bellamy2009}.
+
+\section{Problem Statement}
+
+The current gold standard for GDM diagnosis relies on the Oral Glucose Tolerance Test (OGTT), typically administered between gestational weeks 24 and 28 \citep{ada2022}. While this standardized protocol effectively confirms the presence of glucose intolerance, it presents several fundamental limitations:
+
+\begin{itemize}[itemsep=5pt]
+    \item \textbf{Delayed diagnosis:} By weeks 24--28, the fetus has already been exposed to a potentially hyperglycemic intrauterine environment for a substantial period, during which metabolic programming and early complications may have already begun.
+    
+    \item \textbf{Reduced intervention window:} The time available for implementing corrective measures---dietary modifications, physical activity programs, or insulin therapy---before delivery is considerably constrained.
+    
+    \item \textbf{Patient discomfort:} The OGTT requires prolonged fasting followed by ingestion of a concentrated glucose solution (75g or 100g), which is frequently poorly tolerated and may provoke nausea or vomiting.
+    
+    \item \textbf{Operational cost:} In resource-limited healthcare systems, universal OGTT screening imposes a significant logistical and financial burden.
+\end{itemize}
+
+These limitations raise a fundamental research question: \textit{Can machine learning algorithms, leveraging routinely collected clinical and biometric parameters available in early pregnancy, reliably identify women at elevated risk of developing GDM before the conventional diagnostic window?}
+
+\section{The Role of Artificial Intelligence in Maternal Healthcare}
+
+Artificial Intelligence (AI), and more specifically Machine Learning (ML), has revolutionized numerous domains of medicine over the past decade. Supervised classification algorithms have demonstrated remarkable performance in predicting cardiovascular events, screening for malignancies, and assisting radiological diagnosis \citep{rajkomar2019, topol2019}. In the domain of maternal healthcare, AI offers promising avenues for:
+
+\begin{enumerate}[itemsep=5pt]
+    \item \textbf{Early risk stratification:} Analyzing complex, non-linear combinations of clinical variables that traditional threshold-based approaches fail to capture.
+    
+    \item \textbf{Personalized care pathways:} Stratifying individual patient risk to tailor clinical management and resource allocation.
+    
+    \item \textbf{Clinical decision support:} Providing healthcare professionals with transparent, reproducible, and evidence-based predictive analytics tools.
+    
+    \item \textbf{Resource optimization:} Directing intensive screening and monitoring toward patients identified as high-risk, thereby improving cost-effectiveness.
+\end{enumerate}
+
+Several recent studies have explored the application of ML to GDM prediction, employing algorithms such as Logistic Regression, Random Forest, Support Vector Machines, and neural networks \citep{wu2021, sweeting2022, artzi2020}. These studies have generally reported classification accuracies ranging from 75\% to 90\%, but frequently exhibit limitations in terms of sample size, lack of external validation, and absence of integration into a functional clinical application.
+
+\section{Research Objectives}
+
+In light of the aforementioned challenges, this thesis pursues the following objectives:
+
+\begin{enumerate}[itemsep=6pt]
+    \item \textbf{Develop a high-performance predictive model} capable of early identification of women at risk of GDM using 13 non-invasive clinical features available in early pregnancy (age, BMI, family history, blood pressure, among others).
+    
+    \item \textbf{Conduct a rigorous comparative evaluation} of four classification algorithms---Logistic Regression, Random Forest, SVM, and ANN---to determine the most suitable model for the clinical context, considering both predictive performance and interpretability.
+    
+    \item \textbf{Integrate Explainable AI (XAI) capabilities} that enable healthcare professionals to understand the factors contributing to the predicted risk for each individual patient, thereby fostering clinical trust and adoption.
+    
+    \item \textbf{Design and deploy a complete application prototype} named \novamater{}, comprising a modern web interface (Next.js), a robust backend API (FastAPI), ML prediction modules, an intelligent medical chatbot, and an analytical dashboard.
+\end{enumerate}
+
+\section{Contributions}
+
+The principal contributions of this thesis are:
+
+\begin{itemize}[itemsep=5pt]
+    \item A comprehensive exploratory data analysis of a clinical dataset comprising 3{,}521 patient records with 13 medically relevant features for GDM prediction.
+    
+    \item A systematic comparison of four ML algorithms, incorporating hyperparameter optimization and cross-validation, achieving a classification accuracy of 96.45\% for the selected model.
+    
+    \item Application of SMOTE (Synthetic Minority Oversampling Technique) executed exclusively on the training partition to mitigate class imbalance while preserving evaluation integrity.
+    
+    \item Design of a modular, production-grade software architecture integrating medical safety guardrails to ensure the safety and appropriateness of all system-generated recommendations.
+    
+    \item Development of a hybrid medical chatbot (assistant/emergency modes) leveraging the Groq LLM API for natural language interaction, contextualized with patient prediction results.
+\end{itemize}
+
+\section{Thesis Organization}
+
+The remainder of this thesis is organized as follows:
+
+\begin{description}[itemsep=6pt]
+    \item[Chapter~2 --- Theoretical Foundations:] Establishes the medical background of gestational diabetes and presents the fundamental concepts of machine learning and artificial intelligence as applied to the healthcare domain.
+    
+    \item[Chapter~3 --- Design and Modeling:] Provides a detailed description of the datasets, exploratory data analysis, preprocessing pipeline, feature selection methodology, and model selection rationale.
+    
+    \item[Chapter~4 --- Implementation, Results, and Discussion:] Presents the technical environment, experimental results, performance comparisons, and the development of the \novamater{} prototype application.
+    
+    \item[Chapter~5 --- General Conclusion:] Synthesizes the findings, identifies limitations, and proposes directions for future research.
+\end{description}

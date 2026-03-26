@@ -1,0 +1,350 @@
+% ============================================================================
+% CHAPTER 2 — Theoretical Foundations
+% ============================================================================
+\chapter{Theoretical Foundations}
+
+This chapter is organized into two complementary sections. The first section addresses the medical aspects of Gestational Diabetes Mellitus, while the second presents the fundamental concepts of artificial intelligence and machine learning as applied to healthcare.
+
+% ============================================================================
+\section{Gestational Diabetes Mellitus: Medical Aspects}
+% ============================================================================
+
+\subsection{Definition and Classification}
+
+Gestational Diabetes Mellitus (GDM) is defined by the World Health Organization as a condition of glucose intolerance resulting in hyperglycemia of variable severity, with onset or first recognition during pregnancy \citep{who2016}. This definition encompasses two clinically distinct scenarios:
+
+\begin{enumerate}
+    \item \textbf{Pre-existing undiagnosed diabetes} that is discovered during prenatal screening.
+    \item \textbf{True gestational diabetes}, arising from the inability of pancreatic beta cells to adequately compensate for the physiological insulin resistance of pregnancy.
+\end{enumerate}
+
+The American Diabetes Association (ADA) distinguishes GDM from \textit{diabetes in pregnancy}, the latter referring to pre-existing Type~1 or Type~2 diabetes that was previously undiagnosed \citep{ada2022}. This distinction carries significant clinical implications, as management protocols and long-term prognoses differ substantially between these entities.
+
+Classification of GDM according to severity is primarily based on glycemic thresholds and treatment requirements, as summarized in Table~\ref{tab:classification_gdm}:
+
+\begin{table}[H]
+\centering
+\caption{Classification of gestational diabetes by severity}
+\label{tab:classification_gdm}
+\begin{tabular}{@{}llp{7cm}@{}}
+\toprule
+\textbf{Class} & \textbf{Criterion} & \textbf{Management} \\
+\midrule
+Class A1 & FPG $<$ 105 mg/dL & Dietary intervention alone \\
+Class A2 & FPG $\geq$ 105 mg/dL & Diet + pharmacotherapy (insulin or oral agents) \\
+Class B & Onset $>$ age 20, duration $<$ 10 years & Enhanced surveillance \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pathophysiology}
+
+Pregnancy induces a state of progressive insulin resistance, mediated primarily by placental hormones---notably human placental lactogen (hPL), progesterone, cortisol, and leptin \citep{chiefari2017}. This insulin resistance serves as a physiological adaptation to ensure adequate glucose delivery to the developing fetus. In the majority of pregnancies, pancreatic beta cells compensate by increasing insulin secretion. GDM develops when this compensatory mechanism proves insufficient, resulting in maternal hyperglycemia.
+
+The pathophysiological mechanisms involved include:
+
+\begin{itemize}[itemsep=4pt]
+    \item \textbf{Beta-cell dysfunction:} Reduced insulin secretory capacity, frequently associated with genetic predisposing factors and autoimmune mechanisms.
+    \item \textbf{Exacerbated insulin resistance:} Amplified by pre-existing obesity, physical inactivity, and adipose tissue-associated inflammatory mediators.
+    \item \textbf{Lipid metabolism dysregulation:} Perturbation of the lipid profile, particularly reduced levels of High-Density Lipoprotein (HDL) cholesterol.
+    \item \textbf{Chronic low-grade inflammation:} Elevated pro-inflammatory cytokines (TNF-$\alpha$, IL-6) contributing to peripheral insulin resistance.
+\end{itemize}
+
+\subsection{Risk Factors}
+
+The risk factors for GDM are multifactorial and interconnected, encompassing both modifiable and non-modifiable determinants (Table~\ref{tab:risk_factors}):
+
+\begin{table}[H]
+\centering
+\caption{Risk factors for Gestational Diabetes Mellitus}
+\label{tab:risk_factors}
+\begin{tabular}{@{}p{6.5cm}p{6.5cm}@{}}
+\toprule
+\textbf{Non-Modifiable} & \textbf{Modifiable} \\
+\midrule
+Advanced maternal age ($>$30 years) & Elevated body mass index (BMI) \\
+Family history of diabetes & Sedentary lifestyle \\
+Previous history of GDM & Dietary patterns \\
+Polycystic ovary syndrome (PCOS) & Excessive gestational weight gain \\
+Ethnic background (Asian, Hispanic, Indigenous) & Smoking \\
+History of fetal macrosomia & --- \\
+Unexplained prenatal loss & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the \novamater{} project, these clinically established risk factors are directly represented as predictor variables in our dataset: \texttt{Age}, \texttt{BMI}, \texttt{Family\_History}, \texttt{PCOS}, \texttt{Sedentary\_Lifestyle}, \texttt{Large\_Child\_or\_Birth\_Defect}, and \texttt{Unexplained\_Prenatal\_Loss}. This correspondence between evidence-based clinical risk factors and the feature set of our predictive model constitutes the scientific foundation of our approach.
+
+\subsection{Diagnostic Methods}
+
+The diagnosis of GDM relies on standardized glycemic testing protocols. The International Association of Diabetes and Pregnancy Study Groups (IADPSG), whose criteria have been adopted by the WHO, recommends the following protocol \citep{iadpsg2010}:
+
+\begin{table}[H]
+\centering
+\caption{IADPSG diagnostic criteria for GDM (75-g OGTT)}
+\label{tab:diagnostic_criteria}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Time Point} & \textbf{Threshold (mmol/L)} & \textbf{Threshold (mg/dL)} \\
+\midrule
+Fasting (T0) & $\geq$ 5.1 & $\geq$ 92 \\
+1 hour (T60) & $\geq$ 10.0 & $\geq$ 180 \\
+2 hours (T120) & $\geq$ 8.5 & $\geq$ 153 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A diagnosis of GDM is established when \textbf{at least one} value meets or exceeds the corresponding threshold. The ADA employs a similar protocol with slightly different thresholds under its one-step (Carpenter-Coustan) or two-step approach \citep{ada2022, coustan2010}.
+
+\subsection{Consequences for Mother and Offspring}
+
+The consequences of inadequately managed GDM are multifaceted and potentially severe:
+
+\textbf{Maternal complications:}
+\begin{itemize}[itemsep=3pt]
+    \item 50\% increased risk of preeclampsia
+    \item Elevated cesarean delivery rates
+    \item 30--50\% risk of developing T2D within 5--10 years postpartum \citep{bellamy2009}
+    \item GDM recurrence in 50--70\% of subsequent pregnancies
+    \item Long-term cardiovascular disease and metabolic syndrome risk
+\end{itemize}
+
+\textbf{Fetal and neonatal complications:}
+\begin{itemize}[itemsep=3pt]
+    \item Fetal macrosomia (birth weight $>$ 4{,}000 g)
+    \item Shoulder dystocia during delivery
+    \item Neonatal hypoglycemia requiring intensive care
+    \item Respiratory distress syndrome
+    \item Neonatal hyperbilirubinemia
+    \item Increased lifetime risk of obesity and T2D (fetal metabolic programming)
+\end{itemize}
+
+These consequences underscore the critical importance of early screening, thereby justifying our AI-based predictive approach.
+
+% ============================================================================
+\section{Artificial Intelligence and Machine Learning in Healthcare}
+% ============================================================================
+
+\subsection{Fundamental Concepts of Machine Learning}
+
+Machine Learning (ML) is a subfield of artificial intelligence that enables computational systems to learn from data without being explicitly programmed \citep{bishop2006}. ML distinguishes itself from traditional rule-based programming through its \textit{inductive} approach: rather than encoding explicit rules, the system discovers latent patterns within training data to make predictions on previously unseen observations.
+
+Three principal paradigms of learning are recognized:
+
+\begin{description}[itemsep=5pt]
+    \item[Supervised learning:] The model is trained on a labeled dataset where each observation is associated with a known target value. This is the paradigm employed in our project, where clinical features constitute the input variables and the GDM diagnosis serves as the binary target label.
+    
+    \item[Unsupervised learning:] The model seeks to discover hidden structure within unlabeled data (e.g., clustering, dimensionality reduction, anomaly detection).
+    
+    \item[Reinforcement learning:] The model learns through trial-and-error interactions with an environment, optimizing a cumulative reward signal.
+\end{description}
+
+Within the supervised learning framework, the \textbf{classification} task consists of predicting the categorical class membership of an observation. Formally, given a training set $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$, where $\mathbf{x}_i \in \mathbb{R}^d$ denotes the feature vector and $y_i \in \{0, 1\}$ the class label, the objective is to learn a function $f : \mathbb{R}^d \rightarrow \{0, 1\}$ that minimizes a loss function $\mathcal{L}$ \citep{geron2019}:
+
+\begin{equation}
+f^* = \arg\min_f \sum_{i=1}^{N} \mathcal{L}(f(\mathbf{x}_i), y_i) + \lambda \Omega(f)
+\label{eq:erm}
+\end{equation}
+
+where $\lambda \Omega(f)$ represents a regularization term controlling model complexity.
+
+The standard ML pipeline comprises the stages illustrated in Figure~\ref{fig:ml_pipeline}, each of which has been implemented in our project:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm,
+    block/.style={rectangle, draw, fill=blue!12, text width=3cm, text centered, rounded corners=3pt, minimum height=1cm, font=\small},
+    arrow/.style={-{Stealth[length=3mm]}, thick}
+]
+\node[block] (data) {Data\\Acquisition};
+\node[block, right=of data] (preproc) {Preprocessing};
+\node[block, right=of preproc] (feature) {Feature\\Selection};
+\node[block, below=of feature] (train) {Model\\Training};
+\node[block, left=of train] (eval) {Evaluation};
+\node[block, left=of eval] (deploy) {Deployment};
+
+\draw[arrow] (data) -- (preproc);
+\draw[arrow] (preproc) -- (feature);
+\draw[arrow] (feature) -- (train);
+\draw[arrow] (train) -- (eval);
+\draw[arrow] (eval) -- (deploy);
+\end{tikzpicture}
+\caption{Standard Machine Learning pipeline}
+\label{fig:ml_pipeline}
+\end{figure}
+
+\subsection{Classification Algorithms}
+
+This subsection presents the four classification algorithms employed in our comparative study.
+
+\subsubsection{Logistic Regression}
+
+Despite its name, Logistic Regression (LR) is a discriminative classification algorithm. It models the posterior probability of class membership using the logistic (sigmoid) function \citep{hosmer2000logistic}:
+
+\begin{equation}
+P(y=1 \mid \mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b) = \frac{1}{1 + e^{-(\mathbf{w}^T \mathbf{x} + b)}}
+\label{eq:logistic}
+\end{equation}
+
+where $\mathbf{w} \in \mathbb{R}^d$ is the weight vector, $b \in \mathbb{R}$ the bias term, and $\sigma(\cdot)$ the sigmoid activation. Parameters are estimated by maximizing the log-likelihood (equivalently, minimizing the binary cross-entropy loss). LR is valued for its computational efficiency, strong interpretability through learned coefficients, and resistance to overfitting when appropriately regularized. In our project, LR serves as both the baseline model and---after augmentation with polynomial feature interactions---the final deployed model.
+
+\subsubsection{Support Vector Machines (SVM)}
+
+Support Vector Machines \citep{cortes1995svm} seek the hyperplane that maximizes the margin separating classes in a transformed feature space:
+
+\begin{equation}
+\min_{\mathbf{w}, b} \frac{1}{2} \|\mathbf{w}\|^2 + C \sum_{i=1}^{N} \max(0, 1 - y_i(\mathbf{w}^T \phi(\mathbf{x}_i) + b))
+\label{eq:svm}
+\end{equation}
+
+where $\phi(\cdot)$ denotes the kernel-induced feature mapping and $C$ controls the trade-off between margin maximization and misclassification penalty. In our implementation, we employed the Radial Basis Function (RBF) kernel, which is particularly effective for non-linearly separable medical data.
+
+\subsubsection{Random Forest}
+
+Random Forest (RF), introduced by Breiman in 2001, is an ensemble method that aggregates predictions from multiple decision trees constructed on bootstrap samples with random feature subsets \citep{breiman2001}. Each tree $h_k(\mathbf{x})$ is built according to:
+
+\begin{enumerate}
+    \item A bootstrap sample $\mathcal{D}_k$ is drawn with replacement from $\mathcal{D}$.
+    \item At each node, a random subset of $m$ features (typically $m = \lfloor\sqrt{d}\rfloor$) is considered for splitting.
+    \item The tree is grown until a stopping criterion is satisfied.
+\end{enumerate}
+
+The final prediction is obtained via majority voting:
+\begin{equation}
+\hat{y} = \text{mode}\{h_1(\mathbf{x}), h_2(\mathbf{x}), \ldots, h_K(\mathbf{x})\}
+\label{eq:rf}
+\end{equation}
+
+Key advantages of RF include: (i)~resistance to overfitting due to ensemble diversity, (ii)~native handling of heterogeneous tabular data, (iii)~intrinsic feature importance measurement via mean decrease in Gini impurity, and (iv)~robustness to noise and outliers.
+
+\subsubsection{Artificial Neural Networks (ANN)}
+
+Artificial Neural Networks consist of layers of interconnected artificial neurons, each applying a non-linear transformation to weighted inputs \citep{geron2019, hagan2011}. Our ANN architecture is detailed in Table~\ref{tab:ann_architecture}:
+
+\begin{table}[H]
+\centering
+\caption{ANN architecture specification}
+\label{tab:ann_architecture}
+\begin{tabular}{@{}clcll@{}}
+\toprule
+\textbf{Layer} & \textbf{Type} & \textbf{Units} & \textbf{Activation} & \textbf{Purpose} \\
+\midrule
+1 & Dense & 64 & ReLU & Feature extraction \\
+2 & Dropout & --- & 30\% & Regularization \\
+3 & Dense & 32 & ReLU & Intermediate representation \\
+4 & Dropout & --- & 20\% & Regularization \\
+5 & Dense & 16 & ReLU & Final representation \\
+6 & Dense (output) & 1 & Sigmoid & Binary classification \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The network is optimized using the Adam optimizer \citep{kingma2015adam}, binary cross-entropy loss, and an Early Stopping callback (patience = 10 epochs) to prevent overfitting.
+
+\subsection{Evaluation Metrics}
+
+Rigorous evaluation of classification models requires a comprehensive set of complementary metrics, particularly in the medical domain where misclassification costs are asymmetric \citep{powers2011evaluation}:
+
+\begin{description}[itemsep=5pt]
+    \item[Accuracy:] The proportion of correct predictions:
+    \begin{equation}
+    \text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+    \end{equation}
+    
+    \item[Precision:] The proportion of true positives among predicted positives:
+    \begin{equation}
+    \text{Precision} = \frac{TP}{TP + FP}
+    \end{equation}
+    
+    \item[Recall (Sensitivity):] The proportion of actual positives correctly identified:
+    \begin{equation}
+    \text{Recall} = \frac{TP}{TP + FN}
+    \end{equation}
+    
+    \item[F1-Score:] The harmonic mean of Precision and Recall:
+    \begin{equation}
+    F_1 = 2 \cdot \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+    \end{equation}
+    
+    \item[ROC-AUC:] The area under the Receiver Operating Characteristic curve, measuring the model's discriminative ability across all classification thresholds.
+\end{description}
+
+\noindent where TP = True Positives, TN = True Negatives, FP = False Positives, FN = False Negatives.
+
+In the context of GDM screening, \textbf{Recall} is of paramount importance, as failing to identify a positive case (false negative) carries greater clinical risk than a false alarm (false positive).
+
+\subsection{Feature Selection Methods}
+
+Feature selection is a critical preprocessing step aimed at identifying the most informative subset of variables for the prediction task \citep{guyon2003}. Its principal benefits include:
+
+\begin{itemize}[itemsep=3pt]
+    \item Dimensionality reduction and computational efficiency gains
+    \item Mitigation of the curse of dimensionality and overfitting risk
+    \item Enhanced model interpretability
+    \item Removal of redundant, irrelevant, or noisy variables
+\end{itemize}
+
+Three broad categories of selection methods exist:
+
+\begin{description}[itemsep=4pt]
+    \item[Filter methods:] Model-independent statistical evaluation (Pearson correlation, chi-squared test, mutual information).
+    \item[Wrapper methods:] Model-dependent evaluation of feature subsets (forward/backward sequential selection, recursive feature elimination).
+    \item[Embedded methods:] Selection integrated into the training process (RF feature importance via Gini impurity, L1/L2 regularization in LR).
+\end{description}
+
+In our project, we combined correlation analysis (Pearson correlation matrix) with Random Forest feature importance to select the 13 most predictive variables.
+
+\subsection{AI Applications in Disease Prediction}
+
+The application of AI in predictive medicine has experienced exponential growth. Rajkomar et al. \citep{rajkomar2019} identify several domains where ML has demonstrated performance comparable to---or exceeding---that of clinicians:
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Radiology:} Automated lesion detection in medical imaging
+    \item \textbf{Dermatology:} Skin lesion classification from photographs
+    \item \textbf{Cardiology:} Arrhythmia prediction from ECG signals
+    \item \textbf{Ophthalmology:} Diabetic retinopathy screening from fundus images
+    \item \textbf{Precision medicine:} Individualized treatment recommendation
+\end{itemize}
+
+However, clinical adoption of AI faces persistent challenges: the need for model explainability (XAI), data quality and representativeness, ethical and regulatory considerations, and the necessity of rigorous prospective clinical validation \citep{esteva2019, topol2019}.
+
+\subsection{Prior Work on GDM Prediction Using Machine Learning}
+
+A growing body of literature has investigated ML-based approaches for GDM prediction. Table~\ref{tab:prior_work} summarizes the principal studies:
+
+\begin{table}[H]
+\centering
+\caption{Summary of prior work on ML-based GDM prediction}
+\label{tab:prior_work}
+\begin{tabular}{@{}p{3cm}ccp{2.5cm}c@{}}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{N} & \textbf{Best Model} & \textbf{AUC} \\
+\midrule
+Wu et al. \citep{wu2021} & 2021 & 2{,}498 & Gradient Boosting & 0.86 \\
+Sweeting et al. \citep{sweeting2022} & 2022 & 5{,}122 & Deep Learning & 0.89 \\
+Qiu et al. \citep{qiu2020} & 2020 & 1{,}783 & XGBoost & 0.82 \\
+Zhang et al. \citep{zhang2021} & 2021 & 3{,}012 & Random Forest & 0.85 \\
+Artzi et al. \citep{artzi2020} & 2020 & 8{,}150 & GBM & 0.85 \\
+Zheng et al. \citep{zheng2020} & 2020 & 4{,}378 & MLP & 0.88 \\
+Ye et al. \citep{ye2020} & 2020 & 1{,}050 & Random Forest & 0.80 \\
+\midrule
+\textbf{This study} & \textbf{2026} & \textbf{3{,}521} & \textbf{Optimized LR} & \textbf{0.98} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our study distinguishes itself through several methodological strengths: (i)~a competitive dataset size with comprehensive medical features, (ii)~systematic multi-model comparison with optimization, (iii)~rigorous class imbalance management via SMOTE, (iv)~complete end-to-end deployment in a functional web application, and (v)~superior predictive performance (AUC = 0.98).
+
+\subsection{Explainable Artificial Intelligence (XAI)}
+
+Explainable AI (XAI) is an emerging field dedicated to rendering AI decision processes transparent and interpretable for human stakeholders \citep{adadi2018}. In healthcare, explainability is essential for:
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Clinical trust:} Practitioners must understand model reasoning to integrate AI outputs into their clinical judgment.
+    \item \textbf{Regulatory compliance:} Evolving regulations (GDPR, FDA guidelines) increasingly mandate algorithmic transparency.
+    \item \textbf{Bias detection:} Analysis of contributing factors enables identification of potential data biases.
+    \item \textbf{Scientific validation:} Coherence between model-identified factors and established medical knowledge reinforces system credibility.
+\end{itemize}
+
+In \novamater{}, we implemented an XAI module that provides per-prediction feature importance analysis, based on logistic regression coefficients (for GDM prediction) and tree-based feature importance (for risk stratification via XGBoost) \citep{lundberg2017shap, chen2016xgboost}.

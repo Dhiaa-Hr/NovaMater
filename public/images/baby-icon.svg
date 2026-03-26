@@ -1,0 +1,41 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="babyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fce7f3"/>
+      <stop offset="100%" style="stop-color:#fbcfe8"/>
+    </linearGradient>
+    <linearGradient id="blanketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c4b5fd"/>
+      <stop offset="100%" style="stop-color:#a78bfa"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="60" cy="60" r="55" fill="#faf5ff" opacity="0.8"/>
+  
+  <!-- Blanket wrap -->
+  <ellipse cx="60" cy="70" rx="40" ry="35" fill="url(#blanketGrad)"/>
+  <path d="M25 55 Q60 45 95 55 Q95 75 60 70 Q25 75 25 55" fill="#ddd6fe"/>
+  
+  <!-- Baby face -->
+  <circle cx="60" cy="45" r="25" fill="url(#babyGrad)"/>
+  
+  <!-- Rosy cheeks -->
+  <circle cx="45" cy="50" r="5" fill="#fca5a5" opacity="0.4"/>
+  <circle cx="75" cy="50" r="5" fill="#fca5a5" opacity="0.4"/>
+  
+  <!-- Eyes closed (sleeping) -->
+  <path d="M50 45 Q53 48 56 45" stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M64 45 Q67 48 70 45" stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round"/>
+  
+  <!-- Small smile -->
+  <path d="M55 55 Q60 58 65 55" stroke="#d4a5a5" stroke-width="2" fill="none" stroke-linecap="round"/>
+  
+  <!-- Hair tuft -->
+  <path d="M55 22 Q50 15 55 18 Q60 10 65 18 Q70 15 65 22" fill="#d4a574" opacity="0.6"/>
+  
+  <!-- Stars decoration -->
+  <path d="M25 30 L27 35 L22 32 L28 32 L23 35 Z" fill="#fbbf24" opacity="0.6"/>
+  <path d="M95 35 L97 40 L92 37 L98 37 L93 40 Z" fill="#fbbf24" opacity="0.6"/>
+  <path d="M85 85 L86 88 L83 86 L87 86 L84 88 Z" fill="#fbbf24" opacity="0.4"/>
+</svg>

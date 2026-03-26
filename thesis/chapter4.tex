@@ -1,0 +1,404 @@
+% ============================================================================
+% CHAPTER 4 — Implementation, Results, and Discussion
+% ============================================================================
+\chapter{Implementation, Results, and Discussion}
+
+This chapter presents the technical development environment, the experimental results obtained from model training and evaluation, a detailed performance comparison, and the architecture and features of the deployed \novamater{} prototype.
+
+% ============================================================================
+\section{Development Environment and Technology Stack}
+% ============================================================================
+
+\subsection{Technology Stack}
+
+The \novamater{} project employs a cohesive stack of modern technologies, organized across backend (AI and API) and frontend (user interface) layers:
+
+\begin{table}[H]
+\centering
+\caption{Technology stack of the \projectname{} platform}
+\label{tab:stack_tech}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Version} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Backend \& Machine Learning}} \\
+\midrule
+Programming Language & Python & 3.14 \\
+API Framework & FastAPI & 0.135+ \\
+ASGI Server & Uvicorn & 0.41+ \\
+Classical ML & Scikit-learn & 1.8+ \\
+Gradient Boosting & XGBoost & 3.2+ \\
+Data Manipulation & Pandas & 3.0+ \\
+Numerical Computing & NumPy & 2.4+ \\
+Model Serialization & Joblib & 1.5+ \\
+Authentication & python-jose (JWT) & 3.5+ \\
+Database & MongoDB (Motor async driver) & --- \\
+LLM Integration (Chatbot) & Groq API & --- \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Frontend}} \\
+\midrule
+Framework & Next.js & 14.2+ \\
+Language & TypeScript / React & 18.2+ \\
+CSS Framework & Tailwind CSS & 3.3+ \\
+Animations & Framer Motion & 11.18+ \\
+Data Visualization & Recharts & 3.7+ \\
+UI Primitives & Radix UI & --- \\
+Iconography & Lucide React & --- \\
+PDF Export & jsPDF + AutoTable & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{System Architecture}
+
+The system architecture follows the Separation of Concerns principle, organized into five distinct layers:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm,
+    layer/.style={rectangle, draw, fill=blue!10, text width=12cm, text centered, minimum height=1.1cm, font=\small, rounded corners=2pt},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick, gray!70}
+]
+\node[layer, fill=orange!12] (frontend) {\textbf{Presentation Layer} --- Next.js / React / TypeScript};
+\node[layer, fill=yellow!12, below=of frontend] (api) {\textbf{API Layer} --- FastAPI Routers: \texttt{predict}, \texttt{chatbot}, \texttt{health}, \texttt{dashboard}, \texttt{auth}};
+\node[layer, fill=green!12, below=of api] (service) {\textbf{Service Layer} --- PredictionService, ChatbotService, DashboardService};
+\node[layer, fill=blue!12, below=of service] (core) {\textbf{Core Layer} --- MedicalRules, Guardrails, Security};
+\node[layer, fill=purple!12, below=of core] (data) {\textbf{Data Layer} --- MongoDB \textbar{} Trained ML Models \textbar{} Scalers \textbar{} Feature Lists};
+
+\draw[arrow] (frontend) -- (api);
+\draw[arrow] (api) -- (service);
+\draw[arrow] (service) -- (core);
+\draw[arrow] (service) -- (data);
+\draw[arrow] (core) -- (data);
+\end{tikzpicture}
+\caption{Layered architecture of the \projectname{} system}
+\label{fig:architecture}
+\end{figure}
+
+The backend directory structure follows a modular organization pattern:
+
+\begin{lstlisting}[language={}, caption={Backend project structure}, label={lst:struct}]
+backend/
+|-- app/
+|   |-- api/        # REST endpoints (predict, chatbot, health, dashboard, auth)
+|   |-- core/       # Business rules, medical guardrails, security utilities
+|   |-- models/     # Pydantic schemas and data validation
+|   |-- services/   # ML inference, chatbot orchestration, dashboard analytics
+|-- main.py         # Application entry point and router registration
+|-- requirements.txt
+\end{lstlisting}
+
+% ============================================================================
+\section{Model Training and Implementation}
+% ============================================================================
+
+\subsection{Training Pipeline}
+
+Model training was executed in the Jupyter notebook \texttt{Gmd\_models\_ttraining.ipynb}. The complete pipeline comprises:
+
+\begin{enumerate}[itemsep=3pt]
+    \item Loading SMOTE-rebalanced training data (\texttt{train\_balanced.csv}) and the held-out test set (\texttt{test\_scaled.csv}).
+    \item Separation of feature matrix ($\mathbf{X}$) and target vector ($\mathbf{y}$).
+    \item Sequential training of four classification models (LR, RF, SVM, ANN).
+    \item Computation of five evaluation metrics on the test partition.
+    \item Generation of diagnostic visualizations (confusion matrices, ROC curves, feature importance).
+    \item Serialization of the best-performing model.
+\end{enumerate}
+
+\subsection{Production Inference Pipeline}
+
+The \texttt{PredictionService} class implements a three-stage inference pipeline for GDM prediction:
+
+\begin{lstlisting}[caption={Production inference pipeline for GDM prediction}, label={lst:inference}]
+def predict_gmd(self, input_data: GMDInput) -> PredictionResponse:
+    # Stage 1: Construct feature vector
+    data_values = [getattr(input_data, feat) for feat in self.gmd_features]
+    df = pd.DataFrame([data_values], columns=self.gmd_features)
+    
+    # Stage 2: Pipeline --- Scale -> Polynomial -> Scale -> Predict
+    data_scaled = self.scaler_gmd.transform(df)
+    data_poly = self.poly_gmd.transform(data_scaled)
+    data_poly_scaled = self.scaler_gmd_poly.transform(data_poly)
+    
+    # Stage 3: Prediction with XAI feature importance
+    proba = float(self.model_gmd.predict_proba(data_poly_scaled)[0][1])
+    risk_level = self._get_risk_level(proba)
+    xai = XAIMetrics(
+        feature_importance=self._get_feature_importance(
+            self.model_gmd, self.gmd_features
+        )
+    )
+    return PredictionResponse(
+        risk_level=risk_level, probability=proba,
+        advice=MedicalRules.get_guidance(risk_level)["advice"],
+        warnings=MedicalRules.get_guidance(risk_level)["warnings"],
+        xai=xai
+    )
+\end{lstlisting}
+
+% ============================================================================
+\section{Experimental Results}
+% ============================================================================
+
+\subsection{Model Comparison (Initial Evaluation)}
+
+Table~\ref{tab:results_comparison} presents the performance of all four models evaluated on the held-out test partition (20\% of original data, unaffected by SMOTE):
+
+\begin{table}[H]
+\centering
+\caption{Performance comparison of four classification models on the GDM test set}
+\label{tab:results_comparison}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+\midrule
+Logistic Regression & 96.17\% & 93.36\% & 97.09\% & 95.19\% & 97.21\% \\
+Random Forest & 96.17\% & 94.60\% & 95.64\% & 95.12\% & 99.71\% \\
+SVM (RBF) & 95.74\% & 92.98\% & 96.36\% & 94.64\% & 99.46\% \\
+ANN (MLP) & 95.18\% & 92.88\% & 94.91\% & 93.88\% & 98.78\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The visual comparison of all five metrics across models is shown in Figure~\ref{fig:model_comparison}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gmd_model_comparison.png}
+\caption{Side-by-side comparison of Accuracy, Precision, Recall, F1-Score, and ROC-AUC across all four GDM prediction models. All models achieve $>$95\% accuracy, with Logistic Regression and Random Forest sharing the top accuracy (96.17\%).}
+\label{fig:model_comparison}
+\end{figure}
+
+\textbf{Key observations:}
+
+\begin{enumerate}[itemsep=4pt]
+    \item All models exceed 95\% accuracy, demonstrating the quality of the feature set and preprocessing pipeline.
+    
+    \item \textbf{LR and RF} share the highest accuracy (96.17\%), with complementary profiles: LR maximizes recall (97.09\%), while RF maximizes precision (94.60\%).
+    
+    \item \textbf{Random Forest} achieves the highest ROC-AUC (99.71\%), indicating exceptional discriminative ability across all classification thresholds.
+    
+    \item \textbf{Logistic Regression} demonstrates the best recall (97.09\%)---critical for medical screening where minimizing false negatives is paramount.
+    
+    \item \textbf{ANN} shows competitive but slightly lower performance, likely constrained by the relatively modest dataset size (3{,}521 samples) for deep learning.
+\end{enumerate}
+
+\subsection{Model Optimization}
+
+Logistic Regression was selected for optimization based on its superior recall and inherent interpretability. Augmentation with polynomial feature interactions yielded significant improvements:
+
+\begin{table}[H]
+\centering
+\caption{Performance improvement after Logistic Regression optimization}
+\label{tab:optimization}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Version} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+\midrule
+Baseline LR & 96.17\% & 93.36\% & 97.09\% & 95.19\% & 97.21\% \\
+Optimized LR & \textbf{96.45\%} & \textbf{94.96\%} & 96.00\% & \textbf{95.48\%} & \textbf{98.44\%} \\
+\midrule
+$\Delta$ & +0.28 & +1.60 & $-$1.09 & +0.29 & +1.23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The optimization improved accuracy (+0.28\%), precision (+1.60\%), F1-score (+0.29\%), and ROC-AUC (+1.23\%), with a minor recall decrease ($-$1.09\%). This trade-off is clinically acceptable: the improved precision reduces false positives (unnecessary patient anxiety), while recall remains very high at 96.00\%. The before/after comparison is visualized in Figure~\ref{fig:optimization_comparison}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{gmd_optimization_comparison.png}
+\caption{Performance comparison between baseline and optimized Logistic Regression. The polynomial feature expansion improved Accuracy, Precision, F1-Score, and ROC-AUC while maintaining a high Recall.}
+\label{fig:optimization_comparison}
+\end{figure}
+
+The cross-validation results during the optimization process, shown in Figure~\ref{fig:cross_validation}, confirm the stability and robustness of the optimized model across different data folds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{gmd_lr_cross_validation.png}
+\caption{5-fold stratified cross-validation results for the optimized Logistic Regression model, demonstrating consistent performance across all folds.}
+\label{fig:cross_validation}
+\end{figure}
+
+\subsection{Confusion Matrix Analysis}
+
+The confusion matrix for the baseline Logistic Regression model (on 705 test samples) is presented in Table~\ref{tab:confusion_lr}:
+
+\begin{table}[H]
+\centering
+\caption{Confusion matrix --- Logistic Regression (baseline, $N_{\text{test}}=705$)}
+\label{tab:confusion_lr}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Predicted Non-GDM} & \textbf{Predicted GDM} \\
+\midrule
+\textbf{Actual Non-GDM} & 406 (TN) & 24 (FP) \\
+\textbf{Actual GDM} & 3 (FN) & 272 (TP) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With only 3 false negatives out of 275 actual positive cases, the model misses merely 1.09\% of GDM cases---an excellent result for a screening tool.
+
+The confusion matrices for all four models are presented in Figure~\ref{fig:confusion_matrices}, enabling a visual comparison of the classification patterns.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{gmd_confusion_matrices.png}
+\caption{Confusion matrices for all four classification models (LR, RF, SVM, ANN). Each matrix shows the distribution of True Negatives, False Positives, False Negatives, and True Positives. Logistic Regression achieves the lowest false negative count (3), making it the best candidate for medical screening.}
+\label{fig:confusion_matrices}
+\end{figure}
+
+\subsection{ROC Curve Analysis}
+
+The ROC curves for all four models, shown in Figure~\ref{fig:roc_curves}, demonstrate performance near the theoretical optimum (AUC approaching 1.0). Random Forest displays the curve closest to the upper-left corner (AUC = 0.9971), followed by SVM (0.9946) and LR (0.9721).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{gmd_roc_curves.png}
+\caption{ROC curves for all four GDM prediction models. All models exhibit strong discriminative ability, with Random Forest achieving the highest AUC (0.9971). The diagonal dashed line represents a random classifier (AUC = 0.5).}
+\label{fig:roc_curves}
+\end{figure}
+
+The final ROC curve for the optimized Logistic Regression model is shown in Figure~\ref{fig:final_roc}, demonstrating its improved AUC of 0.9844 after polynomial optimization.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{gmd_final_roc_curve.png}
+\caption{ROC curve for the final optimized Logistic Regression model deployed in production (AUC = 0.9844).}
+\label{fig:final_roc}
+\end{figure}
+
+\subsection{Ground Truth Comparison}
+
+To further validate our model's predictions, we conducted a ground truth comparison, plotting actual labels against predicted probabilities. Figure~\ref{fig:ground_truth} illustrates the model's ability to correctly separate positive and negative cases.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{gmd_ground_truth_comparison.png}
+\caption{Ground truth comparison between actual GDM labels and model predictions. The clear separation between positive (GDM) and negative (Non-GDM) predicted probabilities confirms the model's strong discriminative capability.}
+\label{fig:ground_truth}
+\end{figure}
+
+\subsection{Feature Importance Analysis}
+
+The Random Forest feature importance analysis confirms the clinical relevance of our selected variables. The top five most discriminative features align with established medical risk factors for GDM, providing cross-validation between our computational findings and domain expertise (see Chapter~3, Figure~\ref{fig:feature_importance}).
+
+% ============================================================================
+\section{The NovaMater Application Prototype}
+% ============================================================================
+
+\subsection{RESTful API}
+
+The FastAPI-powered REST API exposes the following principal endpoints:
+
+\begin{table}[H]
+\centering
+\caption{Principal API endpoints of the \projectname{} platform}
+\label{tab:endpoints}
+\begin{tabular}{@{}llp{6cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\midrule
+POST & \texttt{/predict/gmd} & GDM prediction with XAI \\
+POST & \texttt{/predict/risk} & Obstetric risk stratification \\
+POST & \texttt{/chatbot/} & Medical chatbot interaction \\
+GET & \texttt{/health/} & Server health check \\
+GET & \texttt{/dashboard/summary} & Analytics dashboard summary \\
+POST & \texttt{/auth/register} & User registration \\
+POST & \texttt{/auth/login} & JWT authentication \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each prediction response includes: (i)~risk level (low/medium/high), (ii)~raw probability score, (iii)~risk-appropriate medical advice, (iv)~high-risk warnings, (v)~XAI feature importance metrics, and (vi)~a mandatory medical disclaimer.
+
+\subsection{Medical Safety Guardrails}
+
+The \texttt{guardrails.py} module implements rule-based medical safety mechanisms:
+\begin{itemize}[itemsep=3pt]
+    \item Emergency keyword detection in chatbot messages
+    \item Systematic non-diagnostic disclaimers on all outputs
+    \item Risk-level-appropriate recommendation filtering
+    \item Compliance with clinical decision support standards
+\end{itemize}
+
+\subsection{Intelligent Medical Chatbot}
+
+The hybrid chatbot leverages the Groq LLM API for context-aware conversational assistance, operating in two distinct modes:
+
+\begin{description}[itemsep=4pt]
+    \item[Assistant Mode:] Provides general information about GDM, prenatal care, and healthy lifestyle habits, personalized based on the patient's prediction results (risk level, GDM probability, age, BMI).
+    
+    \item[Emergency Mode:] Automatically activated upon detection of emergency keywords (bleeding, severe pain, loss of consciousness). Provides immediate safety instructions and strongly recommends contacting emergency services.
+\end{description}
+
+\subsection{Analytics Dashboard}
+
+The dashboard, rendered through the Next.js frontend, displays per-user analytics including: total assessments, average BMI trend, high-risk prediction count, BMI history timeline, and recent assessment summaries with dates, GDM results, and risk levels.
+
+\subsection{Risk Stratification Module}
+
+In addition to GDM prediction, the \novamater{} platform includes an obstetric risk stratification module built on a separate dataset (1{,}187 records, 11 features). Figure~\ref{fig:risk_comparison} presents the model comparison for this module, while Figure~\ref{fig:risk_roc} shows the corresponding ROC curves.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{Risk_model_comparison.png}
+\caption{Performance comparison of classification models for the obstetric risk stratification task. The best-performing model (XGBoost) was selected for deployment in production.}
+\label{fig:risk_comparison}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Risk_roc_curves_comparison.png}
+\caption{ROC curves for all risk stratification models, demonstrating strong discriminative performance across all candidate algorithms.}
+\label{fig:risk_roc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Risk_confusion_matrices.png}
+\caption{Confusion matrices for the risk stratification models, showing the classification accuracy breakdown for each algorithm.}
+\label{fig:risk_confusion}
+\end{figure}
+
+% ============================================================================
+\section{Discussion}
+% ============================================================================
+
+\subsection{Performance Analysis}
+
+The exceptionally high performance metrics obtained in this study can be attributed to several factors:
+
+\begin{enumerate}[itemsep=4pt]
+    \item \textbf{Preprocessing rigor:} Systematic cleaning, standardization, and SMOTE application contributed to effective model training.
+    \item \textbf{Feature clinical relevance:} The 13 selected features directly correspond to evidence-based GDM risk factors.
+    \item \textbf{Polynomial feature engineering:} Non-linear interaction capture in the optimized LR model proved highly effective.
+\end{enumerate}
+
+\subsection{Production Model Selection Rationale}
+
+The selection of optimized Logistic Regression for production deployment (rather than Random Forest, which achieved the highest ROC-AUC) is motivated by:
+
+\begin{itemize}[itemsep=4pt]
+    \item \textbf{Interpretability:} Model coefficients provide transparent, clinician-understandable explanations---essential for clinical adoption.
+    \item \textbf{High recall:} Minimizing false negatives in screening contexts is prioritized.
+    \item \textbf{Computational efficiency:} Minimal inference latency, suitable for real-time web service deployment.
+    \item \textbf{Generalization:} Lower overfitting risk compared to ensemble methods on moderately-sized datasets.
+\end{itemize}
+
+For obstetric risk stratification, the XGBoost model \citep{chen2016xgboost} was deployed for its superior handling of the second dataset's feature characteristics.
+
+\subsection{Limitations}
+
+Despite the encouraging results, several limitations must be acknowledged:
+
+\begin{enumerate}[itemsep=4pt]
+    \item \textbf{No external validation:} The model has not been evaluated on an independent dataset from a different clinical site.
+    \item \textbf{Retrospective data:} The study is based on retrospectively collected data without prospective clinical validation.
+    \item \textbf{Population representativeness:} The dataset may not reflect the full demographic diversity of all target populations.
+    \item \textbf{Feature limitations:} Certain potentially predictive variables (first-trimester biomarkers, genomic data, psychosocial factors) were unavailable.
+    \item \textbf{Potentially optimistic metrics:} While SMOTE was correctly restricted to the training set, the high performance warrants external cohort validation.
+\end{enumerate}

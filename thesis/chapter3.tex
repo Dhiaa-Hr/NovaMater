@@ -1,0 +1,323 @@
+% ============================================================================
+% CHAPTER 3 — Design and Modeling
+% ============================================================================
+\chapter{Design and Modeling}
+
+This chapter provides a detailed account of the methodology employed for developing our GDM prediction system, spanning dataset description, exploratory data analysis, the preprocessing pipeline, feature selection, and model selection.
+
+% ============================================================================
+\section{Dataset Description}
+% ============================================================================
+
+\subsection{Data Sources and Overview}
+
+Our study utilizes two clinical datasets dedicated to maternal health analytics:
+
+\begin{enumerate}
+    \item \textbf{GDM Prediction Dataset:} A clinical dataset comprising medical observations from pregnant patients, used for the primary task of GDM prediction. After cleaning, this dataset contains 3{,}521 records with 13 predictor features and one binary target variable.
+    
+    \item \textbf{Risk Stratification Dataset:} A complementary dataset of 1{,}187 records with 11 clinical features and a binary risk level target, used for the obstetric risk classification module.
+\end{enumerate}
+
+\subsection{Feature Description --- GDM Dataset}
+
+The GDM prediction dataset comprises 3{,}521 observations and 13 features post-preprocessing. Table~\ref{tab:features_gdm} provides a comprehensive description of each variable:
+
+\begin{table}[H]
+\centering
+\caption{Feature descriptions for the GDM prediction dataset}
+\label{tab:features_gdm}
+\begin{tabular}{@{}p{4.5cm}p{1.5cm}p{6.5cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Type} & \textbf{Description} \\
+\midrule
+\texttt{Age} & Continuous & Patient age in years (range: 20--45) \\
+\texttt{No\_of\_Pregnancy} & Discrete & Number of pregnancies (range: 1--4) \\
+\texttt{Gestation\_prev\_Preg} & Discrete & GDM occurrence in prior pregnancies (0--2) \\
+\texttt{BMI} & Continuous & Body Mass Index in kg/m\textsuperscript{2} (13.3--45.0) \\
+\texttt{HDL} & Continuous & HDL cholesterol in mg/dL (15--70) \\
+\texttt{Family\_History} & Binary & Family history of diabetes (0/1) \\
+\texttt{Unexp\_Prenatal\_Loss} & Binary & Unexplained prenatal loss (0/1) \\
+\texttt{Large\_Child\_Defect} & Binary & Prior macrosomia or birth defect (0/1) \\
+\texttt{PCOS} & Binary & Polycystic ovary syndrome (0/1) \\
+\texttt{Sys\_BP} & Continuous & Systolic blood pressure in mmHg (90--185) \\
+\texttt{Dia\_BP} & Continuous & Diastolic blood pressure in mmHg (60--124) \\
+\texttt{Hemoglobin} & Continuous & Hemoglobin level in g/dL (8.8--18.0) \\
+\texttt{Sedentary\_Lifestyle} & Binary & Physical inactivity indicator (0/1) \\
+\midrule
+\texttt{Prediction} & Binary & Target variable: 0 = Non-GDM, 1 = GDM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Description --- Risk Dataset}
+
+The risk stratification dataset comprises 1{,}187 observations and 11 features:
+
+\begin{table}[H]
+\centering
+\caption{Feature descriptions for the Risk stratification dataset}
+\label{tab:features_risk}
+\begin{tabular}{@{}p{4.5cm}p{1.5cm}p{6.5cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Type} & \textbf{Description} \\
+\midrule
+\texttt{Age} & Continuous & Patient age in years (10--65) \\
+\texttt{Systolic BP} & Continuous & Systolic blood pressure in mmHg (70--200) \\
+\texttt{Diastolic} & Continuous & Diastolic blood pressure in mmHg (40--140) \\
+\texttt{BS} & Continuous & Blood sugar level in mmol/L (3.0--19.0) \\
+\texttt{Body Temp} & Continuous & Body temperature in \textdegree{}F (97--103) \\
+\texttt{BMI} & Continuous & Body Mass Index in kg/m\textsuperscript{2} (0--37) \\
+\texttt{Previous Complications} & Binary & Prior pregnancy complications (0/1) \\
+\texttt{Preexisting Diabetes} & Binary & Pre-existing diabetes (0/1) \\
+\texttt{Gestational Diabetes} & Binary & GDM diagnosis (0/1) \\
+\texttt{Mental Health} & Binary & Mental health indicator (0/1) \\
+\texttt{Heart Rate} & Continuous & Heart rate in bpm (58--92) \\
+\midrule
+\texttt{Risk Level} & Binary & Target: 0 = low risk, 1 = high risk \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Descriptive Statistics}
+
+The descriptive statistics for the continuous features of the GDM dataset are presented in Table~\ref{tab:stats_desc}:
+
+\begin{table}[H]
+\centering
+\caption{Descriptive statistics for continuous features (GDM dataset, $N=3{,}521$)}
+\label{tab:stats_desc}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Feature} & \textbf{Mean} & \textbf{Std. Dev.} & \textbf{Min} & \textbf{Median} & \textbf{Max} \\
+\midrule
+Age (years) & 32.58 & 6.17 & 20 & 32 & 45 \\
+No. of Pregnancies & 2.08 & 0.84 & 1 & 2 & 4 \\
+BMI (kg/m\textsuperscript{2}) & 26.85 & 5.17 & 13.3 & 26.2 & 45.0 \\
+HDL (mg/dL) & 45.65 & 10.54 & 15 & 47.2 & 70 \\
+Systolic BP (mmHg) & 129.16 & 20.93 & 90 & 126 & 185 \\
+Diastolic BP (mmHg) & 81.54 & 11.39 & 60 & 81 & 124 \\
+Hemoglobin (g/dL) & 13.96 & 1.86 & 8.8 & 14.0 & 18.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Exploratory Data Analysis}
+% ============================================================================
+
+The exploratory data analysis (EDA) was conducted in the Jupyter notebook \texttt{Gestational\_Diabetes\_Analysis.ipynb} using the \texttt{pandas} \citep{pandas2020}, \texttt{matplotlib}, and \texttt{seaborn} libraries.
+
+\subsection{Target Variable Distribution}
+
+The target variable distribution reveals a moderate class imbalance that must be accounted for during model training:
+
+\begin{table}[H]
+\centering
+\caption{Target variable distribution in the GDM dataset}
+\label{tab:target_dist}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Class} & \textbf{Count} & \textbf{Proportion} \\
+\midrule
+Non-GDM (0) & 2{,}149 & 61.04\% \\
+GDM (1) & 1{,}372 & 38.96\% \\
+\midrule
+\textbf{Total} & \textbf{3{,}521} & \textbf{100.00\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This imbalance ratio (1.57:1) introduces a risk of classifier bias toward the majority class. We address this issue through SMOTE oversampling, detailed in Section~\ref{sec:preprocessing}.
+
+\subsection{Feature Distribution Analysis}
+
+Examination of individual feature distributions revealed several patterns of clinical interest:
+\begin{itemize}[itemsep=4pt]
+    \item \textbf{Age:} Approximately normally distributed, centered around 32 years, with a slight rightward skew among GDM-positive patients.
+    \item \textbf{BMI:} Right-skewed distribution, with significantly elevated values in the GDM group, consistent with established clinical knowledge.
+    \item \textbf{Systolic BP:} Bimodal distribution reflecting the differential blood pressure profiles between risk groups.
+    \item \textbf{HDL:} Unimodal distribution with lower levels among GDM-positive patients, concordant with the known inverse relationship between HDL and insulin resistance.
+    \item \textbf{Hemoglobin:} Approximately normal distribution with no significant between-group difference.
+\end{itemize}
+
+\subsection{Correlation Analysis}
+
+The Pearson correlation matrix, visualized as a heatmap in the notebook, revealed:
+
+\begin{itemize}[itemsep=4pt]
+    \item Strong positive correlation between \texttt{Sys\_BP} and \texttt{Dia\_BP} ($r = 0.68$), physiologically expected.
+    \item Moderate correlation between \texttt{Age} and \texttt{No\_of\_Pregnancy} ($r = 0.42$).
+    \item The target variable (\texttt{Prediction}) exhibited the strongest correlations with \texttt{Family\_History}, \texttt{BMI}, \texttt{Sedentary\_Lifestyle}, and \texttt{PCOS}.
+    \item No severe multicollinearity detected among predictor variables (no $|r| > 0.80$ between predictors, except Sys\_BP/Dia\_BP).
+\end{itemize}
+
+% ============================================================================
+\section{Data Preprocessing}
+\label{sec:preprocessing}
+% ============================================================================
+
+The preprocessing pipeline was implemented across three modular Python scripts: \texttt{clean\_data.py}, \texttt{scale\_gestational\_data.py}, and \texttt{scale\_risk\_data.py}.
+
+\subsection{Data Cleaning}
+
+The \texttt{clean\_data.py} script performs the following operations:
+
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Identifier removal:} The \texttt{Case Number} column, being a non-informative patient identifier, was dropped.
+    \item \textbf{Column standardization:} All column names were converted to snake\_case format for code consistency.
+    \item \textbf{Missing value imputation:} Numerical features were imputed with the column mean; categorical features with the column mode.
+    \item \textbf{Duplicate removal:} Exact duplicate records were identified and removed.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Data cleaning implementation (clean\_data.py)}, label={lst:clean}]
+# Handle Missing Values --- impute with column mean
+numerical_cols = df.select_dtypes(include=['float64', 'int64']).columns
+for col in numerical_cols:
+    if df[col].isnull().any():
+        mean_val = df[col].mean()
+        df[col] = df[col].fillna(mean_val)
+
+# Remove duplicate records
+df.drop_duplicates(inplace=True)
+\end{lstlisting}
+
+\subsection{Feature Normalization}
+
+The script \texttt{scale\_gestational\_data.py} applies z-score standardization (\textit{StandardScaler}) to all numerical features:
+
+\begin{equation}
+z_j = \frac{x_j - \mu_j}{\sigma_j}
+\end{equation}
+
+where $\mu_j$ and $\sigma_j$ are the mean and standard deviation of feature $j$, computed \textbf{exclusively on the training partition} to prevent data leakage.
+
+\begin{lstlisting}[caption={Stratified train/test split and normalization}, label={lst:scale}]
+# Stratified 80/20 train/test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Fit scaler on training data only, then transform both partitions
+scaler = StandardScaler()
+X_train_scaled[numeric_cols] = scaler.fit_transform(X_train[numeric_cols])
+X_test_scaled[numeric_cols] = scaler.transform(X_test[numeric_cols])
+\end{lstlisting}
+
+The \texttt{stratify=y} parameter ensures that class proportions are preserved across both training and test partitions.
+
+\subsection{Class Imbalance Treatment: SMOTE}
+
+To address the class imbalance (61\% Non-GDM vs.\ 39\% GDM), we applied the Synthetic Minority Oversampling Technique (SMOTE) \citep{chawla2002} \textbf{exclusively on the training partition}:
+
+\begin{lstlisting}[caption={SMOTE application on training data only}, label={lst:smote}]
+from imblearn.over_sampling import SMOTE
+
+sm = SMOTE(random_state=42)
+X_train_res, y_train_res = sm.fit_resample(X_train_scaled, y_train)
+\end{lstlisting}
+
+SMOTE generates synthetic minority class samples by interpolating between nearest neighbors in the feature space. Critically, SMOTE was applied \textbf{after} the train/test split to prevent data leakage---the test set remains entirely composed of original (non-synthetic) observations, ensuring unbiased evaluation.
+
+% ============================================================================
+\section{Feature Selection}
+% ============================================================================
+
+Feature selection was performed using two complementary approaches:
+
+\subsection{Correlation-Based Analysis}
+
+The Pearson correlation matrix identified variables most strongly associated with the target and detected potential multicollinearity issues. The variables \texttt{OGTT} and \texttt{Prediabetes}, present in the raw dataset, were \textbf{excluded} from the early prediction model because they are only available after the 24--28 week diagnostic test---which contradicts our objective of \textbf{early} prediction. The 13 retained features are those available from the first trimester of pregnancy.
+
+\subsection{Random Forest Feature Importance}
+
+Random Forest provides an intrinsic measure of feature importance based on the mean decrease in Gini impurity across all trees:
+
+\begin{equation}
+\text{Importance}(X_j) = \frac{1}{K} \sum_{k=1}^{K} \sum_{t \in T_k} p(t) \cdot \Delta G(t, X_j)
+\end{equation}
+
+where $K$ is the number of trees, $T_k$ the node set of tree $k$, $p(t)$ the proportion of samples reaching node $t$, and $\Delta G(t, X_j)$ the Gini impurity decrease due to splitting on feature $X_j$ at node $t$.
+
+The feature importance results, shown in Figure~\ref{fig:feature_importance}, confirmed that the most discriminative variables correspond to clinically established GDM risk factors (BMI, Age, Sys\_BP, HDL, Family\_History). The final feature list was serialized as JSON (\texttt{models/feature\_list\_gmd.json}) for consumption by the backend prediction API.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{gmd_feature_importance.png}
+\caption{Feature importance scores computed by Random Forest (mean decrease in Gini impurity). The most influential features---BMI, Age, Systolic BP, HDL, and Hemoglobin---are consistent with clinically established risk factors for GDM.}
+\label{fig:feature_importance}
+\end{figure}
+
+% ============================================================================
+\section{Model Selection and Configuration}
+% ============================================================================
+
+Four classification algorithms were selected for comparative evaluation, representing distinct algorithmic families:
+
+\begin{table}[H]
+\centering
+\caption{Selected models and selection rationale}
+\label{tab:model_selection}
+\begin{tabular}{@{}p{3.5cm}p{3.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Family} & \textbf{Selection Rationale} \\
+\midrule
+Logistic Regression & Linear (discriminative) & Interpretability, baseline, polynomial extensibility \\
+Random Forest & Ensemble (bagging) & Robustness, feature importance, tabular data \\
+SVM (RBF kernel) & Margin-based & Non-linear capacity, strong generalization \\
+ANN (MLP) & Neural network & Complex pattern learning, universal approximation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model Configuration}
+
+\begin{lstlisting}[caption={Configuration of the four classification models}, label={lst:models}]
+# Logistic Regression
+lr_model = LogisticRegression(max_iter=1000, random_state=42)
+
+# Random Forest
+rf_model = RandomForestClassifier(
+    n_estimators=100, random_state=42, n_jobs=-1
+)
+
+# Support Vector Machine (RBF kernel)
+svm_model = SVC(kernel="rbf", probability=True, random_state=42)
+
+# Artificial Neural Network (Keras Sequential)
+ann_model = Sequential([
+    Dense(64, activation="relu", input_shape=(X_train.shape[1],)),
+    Dropout(0.3),
+    Dense(32, activation="relu"),
+    Dropout(0.2),
+    Dense(16, activation="relu"),
+    Dense(1, activation="sigmoid")
+])
+ann_model.compile(
+    optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"]
+)
+\end{lstlisting}
+
+\subsection{Validation Strategy}
+
+Model evaluation employs a rigorous stratified 80\%/20\% train/test split with the following safeguards:
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Stratification} by target variable to preserve class proportions.
+    \item \textbf{SMOTE} applied \textbf{exclusively} to the training partition.
+    \item \textbf{Normalization} fitted (\texttt{fit}) on training data, then applied (\texttt{transform}) to test data.
+    \item \textbf{Fixed random seed} (\texttt{random\_state=42}) for reproducibility.
+    \item \textbf{5-fold stratified cross-validation} for the optimization phase.
+\end{itemize}
+
+\subsection{Optimization Process}
+
+Following initial evaluation, the most promising model underwent hyperparameter optimization. For Logistic Regression, this included:
+
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Polynomial feature expansion} (\texttt{PolynomialFeatures}) to capture non-linear feature interactions.
+    \item \textbf{Secondary normalization} of the polynomial feature space.
+    \item \textbf{L2 regularization} (parameter $C$) to control model complexity.
+    \item \textbf{5-fold stratified cross-validation} for hyperparameter selection.
+\end{enumerate}
+
+The optimized model was serialized as a package (\texttt{gmd\_logistic\_regression\_optimized.pkl}) containing the model, polynomial transformer, and dedicated scaler, enabling seamless pipeline inference.

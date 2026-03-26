@@ -1,0 +1,228 @@
+% ============================================================================
+% MASTER THESIS — Application of AI to Early Prediction of GDM
+% Author: Harnane Dhiaaeddine
+% Specialty: Artificial Intelligence
+% ============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- Encoding & Language ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+% --- Typography ---
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Mathematics ---
+\usepackage{amsmath,amssymb,amsfonts}
+
+% --- Graphics & Figures ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage[export]{adjustbox}
+
+% --- Tables ---
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+
+% --- Code Listings ---
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0.15,0.55,0.15}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{codepurple},
+    commentstyle=\color{codegreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{codegray},
+    numbersep=8pt,
+    frame=single,
+    framerule=0.4pt,
+    breaklines=true,
+    captionpos=b,
+    showstringspaces=false,
+    tabsize=4,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+\lstset{style=pythonstyle}
+
+% --- Page Geometry ---
+\usepackage{geometry}
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+
+% --- Spacing ---
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% --- Hyperlinks ---
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+\usepackage{url}
+
+% --- Bibliography ---
+\usepackage[numbers,sort&compress]{natbib}
+
+% --- Diagrams ---
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit}
+
+% --- Misc ---
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{pdfpages}
+\usepackage{csquotes}
+
+% --- Images are placed in the same directory as main.tex ---
+
+% --- Custom Commands ---
+\newcommand{\novamater}{\textit{NovaMater}}
+\newcommand{\projectname}{NovaMater}
+
+% ============================================================================
+\begin{document}
+
+% --- Title Page ---
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+
+{\Large \textbf{PEOPLE'S DEMOCRATIC REPUBLIC OF ALGERIA}}\\[0.2cm]
+{\large Ministry of Higher Education and Scientific Research}\\[1.2cm]
+
+\rule{\textwidth}{1pt}\\[0.4cm]
+{\LARGE \textbf{Master's Thesis}}\\[0.1cm]
+{\large Department of Computer Science}\\[0.1cm]
+{\large Specialization: Artificial Intelligence}\\[0.1cm]
+\rule{\textwidth}{1pt}\\[1.5cm]
+
+{\Huge \textbf{Application of Artificial Intelligence\\[0.3cm]to Early Prediction of\\[0.3cm]Gestational Diabetes Mellitus}}\\[2cm]
+
+{\Large Presented by:}\\[0.2cm]
+{\LARGE \textbf{Harnane Dhiaaeddine}}\\[1.5cm]
+
+\vfill
+
+\rule{\textwidth}{0.5pt}\\[0.2cm]
+{\large Academic Year: 2025 -- 2026}
+\end{center}
+\end{titlepage}
+
+% --- Frontmatter ---
+\pagenumbering{roman}
+
+% --- Dedication ---
+\chapter*{Dedication}
+\addcontentsline{toc}{chapter}{Dedication}
+\vspace{2cm}
+\begin{center}
+\textit{To my family, for their unwavering support throughout my academic journey.}\\[0.5cm]
+\textit{To my teachers, who instilled in me a passion for learning and discovery.}\\[0.5cm]
+\textit{To all those who strive for the betterment of maternal healthcare worldwide.}
+\end{center}
+
+% --- Acknowledgments ---
+\chapter*{Acknowledgments}
+\addcontentsline{toc}{chapter}{Acknowledgments}
+I would like to express my deepest gratitude to my thesis supervisor for their invaluable guidance, constructive feedback, and continuous encouragement throughout the course of this research. I extend my sincere thanks to the members of the examination committee for devoting their time and expertise to evaluating this work.
+
+I am also grateful to the faculty members of the Department of Computer Science for the quality of education I received during my academic career. Their dedication to teaching has been instrumental in shaping my understanding of artificial intelligence and its applications.
+
+Finally, I wish to thank my family and friends for their moral support and patience during the challenging periods of this project.
+
+% --- Abstract ---
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Gestational Diabetes Mellitus (GDM) constitutes a significant public health concern, affecting up to 14\% of pregnancies globally and posing serious risks to both maternal and neonatal health. The conventional diagnostic approach, relying on the Oral Glucose Tolerance Test (OGTT) administered between gestational weeks 24 and 28, inherently delays the initiation of preventive interventions. This thesis presents \novamater{}, an intelligent clinical decision support platform that leverages supervised machine learning for the early prediction of GDM.
+
+We conducted a systematic comparative study of four classification algorithms---Logistic Regression (LR), Random Forest (RF), Support Vector Machine (SVM), and Artificial Neural Network (ANN)---trained and evaluated on a clinical dataset comprising 3{,}521 patient records characterized by 13 non-invasive medical features. The Synthetic Minority Oversampling Technique (SMOTE) was applied to address class imbalance in the training set, and StandardScaler normalization was employed for feature standardization.
+
+Experimental results demonstrate that all models achieved classification accuracy exceeding 95\%. The optimized Logistic Regression model, augmented with polynomial feature interactions and validated through 5-fold stratified cross-validation, attained the highest overall performance: Accuracy of 96.45\%, Precision of 94.96\%, Recall of 96.00\%, F1-Score of 95.48\%, and ROC-AUC of 98.44\%.
+
+The deployed system integrates an Explainable AI (XAI) module providing feature importance analysis for each prediction, a context-aware medical chatbot with emergency detection capabilities, medical safety guardrails, and a longitudinal analytics dashboard---all served through a modern FastAPI/Next.js architecture with JWT authentication and MongoDB persistence.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Gestational Diabetes Mellitus, Machine Learning, Early Prediction, Explainable Artificial Intelligence, Maternal Health, Clinical Decision Support System, Random Forest, Logistic Regression, SMOTE.
+
+% --- Table of Contents ---
+\cleardoublepage
+\tableofcontents
+\listoffigures
+\listoftables
+
+% --- List of Abbreviations ---
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{longtable}{@{}l p{10cm}@{}}
+\textbf{ADA} & American Diabetes Association \\
+\textbf{ANN} & Artificial Neural Network \\
+\textbf{API} & Application Programming Interface \\
+\textbf{AUC} & Area Under the Curve \\
+\textbf{BMI} & Body Mass Index \\
+\textbf{CDSS} & Clinical Decision Support System \\
+\textbf{FN} & False Negative \\
+\textbf{FP} & False Positive \\
+\textbf{GDM} & Gestational Diabetes Mellitus \\
+\textbf{HDL} & High-Density Lipoprotein \\
+\textbf{HGPO} & Hyperglycémie Provoquée par Voie Orale \\
+\textbf{IADPSG} & International Association of Diabetes and Pregnancy Study Groups \\
+\textbf{IDF} & International Diabetes Federation \\
+\textbf{JWT} & JSON Web Token \\
+\textbf{LLM} & Large Language Model \\
+\textbf{LR} & Logistic Regression \\
+\textbf{ML} & Machine Learning \\
+\textbf{MLP} & Multi-Layer Perceptron \\
+\textbf{OGTT} & Oral Glucose Tolerance Test \\
+\textbf{PCOS} & Polycystic Ovary Syndrome \\
+\textbf{RBF} & Radial Basis Function \\
+\textbf{RF} & Random Forest \\
+\textbf{ROC} & Receiver Operating Characteristic \\
+\textbf{SMOTE} & Synthetic Minority Oversampling Technique \\
+\textbf{SVM} & Support Vector Machine \\
+\textbf{T2D} & Type 2 Diabetes \\
+\textbf{TN} & True Negative \\
+\textbf{TP} & True Positive \\
+\textbf{WHO} & World Health Organization \\
+\textbf{XAI} & Explainable Artificial Intelligence \\
+\textbf{XGBoost} & Extreme Gradient Boosting \\
+\end{longtable}
+
+% --- Mainmatter ---
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{chapter1}
+\input{chapter2}
+\input{chapter3}
+\input{chapter4}
+\input{chapter5}
+
+% --- Bibliography ---
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

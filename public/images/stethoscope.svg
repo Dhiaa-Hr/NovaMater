@@ -1,0 +1,46 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="stethGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="tubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#64748b"/>
+      <stop offset="100%" style="stop-color:#475569"/>
+    </linearGradient>
+    <linearGradient id="chestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <circle cx="60" cy="60" r="55" fill="#f5f3ff" opacity="0.5"/>
+  
+  <!-- Tubes -->
+  <path d="M40 20 Q40 50 30 65 Q20 80 30 95" stroke="url(#tubeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M80 20 Q80 50 90 65 Q100 80 90 95" stroke="url(#tubeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  
+  <!-- Earpieces -->
+  <circle cx="40" cy="15" r="6" fill="url(#stethGrad)"/>
+  <circle cx="80" cy="15" r="6" fill="url(#stethGrad)"/>
+  <circle cx="40" cy="15" r="3" fill="#818cf8"/>
+  <circle cx="80" cy="15" r="3" fill="#818cf8"/>
+  
+  <!-- Connector at top -->
+  <path d="M46 15 Q60 25 74 15" stroke="url(#tubeGrad)" stroke-width="4" fill="none"/>
+  
+  <!-- Y connector -->
+  <path d="M30 95 Q60 75 90 95" stroke="url(#tubeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  
+  <!-- Chest piece tube -->
+  <line x1="60" y1="85" x2="60" y2="100" stroke="url(#tubeGrad)" stroke-width="5" stroke-linecap="round"/>
+  
+  <!-- Chest piece (diaphragm) -->
+  <circle cx="60" cy="100" r="15" fill="url(#chestGrad)"/>
+  <circle cx="60" cy="100" r="10" fill="#c4b5fd"/>
+  <circle cx="60" cy="100" r="5" fill="#ddd6fe"/>
+  
+  <!-- Shine -->
+  <circle cx="55" cy="96" r="2" fill="white" opacity="0.6"/>
+</svg>

@@ -1,0 +1,41 @@
+# Ignore Python virtual environment
+env/
+venv/
+.venv/
+
+# dotenv file with secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Node modules
+node_modules/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Byte-compiled / cached files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/
+
+# Large data files (Optional: keep these uncommented if you WANT to track them)
+# Data/
+# models/*.joblib
+
+node_modules
